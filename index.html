@@ -1,23 +1,812 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Playfair Cipher - InfoSec Project | Abdullah Rafiq</title>
-<style>
-*{box-sizing:border-box;font-family:'Segoe UI',Arial}body{margin:0;background:#0f172a;color:#fff}
-header{background:#1e293b;padding:30px;text-align:center}header h1{margin:0;font-size:32px;color:#38bdf8}header p{color:#cbd5e1}
-.container{max-width:900px;margin:20px auto;padding:0 15px}.card{background:#1e293b;border-radius:12px;padding:20px;margin-bottom:20px}
-h2{color:#38bdf8}input,textarea{width:100%;padding:12px;border-radius:8px;border:none;margin:8px 0;background:#0f172a;color:#fff;font-size:16px}
-button{padding:12px 20px;border:none;border-radius:8px;background:#38bdf8;color:#000;font-weight:700;cursor:pointer;margin:5px 5px 5px 0}
-button.sec{background:#f59e0b}.result{background:#0f172a;padding:15px;border-radius:8px;margin-top:10px;font-size:18px;word-break:break-all;border:1px dashed #38bdf8}
-.matrix{display:grid;grid-template-columns:repeat(5,50px);gap:5px;justify-content:center;margin:15px 0}.cell{background:#38bdf8;color:#000;font-weight:800;font-size:20px;height:50px;display:flex;align-items:center;justify-content:center;border-radius:8px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:15px}@media(max-width:600px){.grid2{grid-template-columns:1fr}.matrix{grid-template-columns:repeat(5,42px)}.cell{height:42px}}
-ul{line-height:1.7;color:#e2e8f0}footer{text-align:center;color:#94a3b8;padding:20px}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090e18">
+  <title>Cipher World — Classic Cipher Lab</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #07111f;
+      --panel: #101827;
+      --panel-soft: #131e30;
+      --line: #25334a;
+      --text: #eef4ff;
+      --muted: #9cabc1;
+      --mint: #73f5c2;
+      --blue: #7ba7ff;
+      --violet: #bf9aff;
+      --rose: #ff91ae;
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      background:
+        radial-gradient(ellipse at 86% 0%, rgba(89, 113, 207, .16), transparent 34rem),
+        radial-gradient(ellipse at 5% 23%, rgba(48, 180, 145, .09), transparent 28rem),
+        var(--bg);
+      color: var(--text);
+      font: 15px/1.6 var(--sans);
+    }
+    a { color: inherit; text-decoration: none; }
+    button, select, textarea, input { font: inherit; }
+    button { color: inherit; }
+    .wrap { width: min(1120px, calc(100% - 40px)); margin-inline: auto; }
+    .topbar {
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(135, 157, 192, .14);
+    }
+    .brand { display: inline-flex; gap: 11px; align-items: center; font-weight: 750; letter-spacing: -.03em; }
+    .brand-mark {
+      display: grid; place-items: center; width: 34px; height: 34px;
+      border: 1px solid rgba(115, 245, 194, .4); border-radius: 11px;
+      color: var(--mint); background: rgba(115, 245, 194, .08);
+      font: 700 17px var(--mono);
+    }
+    .brand small { color: var(--muted); font-weight: 500; letter-spacing: 0; }
+    .nav { display: flex; gap: 28px; color: var(--muted); font-size: 13px; }
+    .nav a:hover { color: var(--text); }
+    .hero {
+      position: relative; isolation: isolate; overflow: hidden;
+      padding: 76px 24px 60px; margin-top: 24px; text-align: center;
+      border: 1px solid rgba(123, 167, 255, .18); border-radius: 26px;
+      background: radial-gradient(ellipse at 50% 0%, rgba(115,245,194,.13), transparent 58%),
+        linear-gradient(145deg, rgba(20,32,51,.88), rgba(11,18,31,.78));
+      box-shadow: inset 0 1px rgba(255,255,255,.04), 0 24px 70px rgba(0,0,0,.2);
+    }
+    .hero::before, .hero::after {
+      position: absolute; z-index: -1; color: rgba(115, 245, 194, .1);
+      font: 13px var(--mono); letter-spacing: .3em; pointer-events: none;
+    }
+    .hero::before { content: "P L A Y F A I R"; top: 30px; left: 34px; transform: rotate(-12deg); }
+    .hero::after { content: "5 × 5"; right: 40px; bottom: 30px; color: rgba(191,154,255,.2); font-size: 22px; }
+    h1 { margin: 0 0 18px; font-size: clamp(48px, 8vw, 88px); line-height: .99; letter-spacing: -.07em; }
+    h1 span {
+      color: transparent;
+      background: linear-gradient(95deg, #73f5c2 5%, #8ec7ff 55%, #c4a0ff 95%);
+      background-clip: text; -webkit-background-clip: text;
+    }
+    .hero p { max-width: 650px; margin: 0 auto; color: var(--muted); font-size: 17px; }
+    .author-credit {
+      display: inline-flex; flex-direction: column; align-items: flex-start; gap: 3px;
+      margin-top: 30px; padding: 13px 20px; border: 1px solid rgba(115,245,194,.35); border-radius: 14px;
+      color: #a9bad0; background: linear-gradient(120deg, rgba(115,245,194,.11), rgba(123,167,255,.12));
+      box-shadow: 0 8px 32px rgba(84,145,192,.1); text-align: left;
+    }
+    .author-credit strong {
+      color: transparent; background: linear-gradient(90deg, #73f5c2, #8ec7ff);
+      background-clip: text; -webkit-background-clip: text;
+      font-size: clamp(19px, 3vw, 25px); font-weight: 800; letter-spacing: -.04em;
+    }
+    .author-credit span { color: #c1d0e3; font: 13px var(--mono); font-weight: 650; letter-spacing: .08em; }
+    .lab {
+      display: grid; grid-template-columns: 280px minmax(0, 1fr);
+      border: 1px solid rgba(123, 167, 255, .2); border-radius: 18px; overflow: hidden;
+      background: rgba(16, 24, 39, .94); box-shadow: 0 24px 80px rgba(0, 0, 0, .27), 0 0 50px rgba(82, 113, 197, .06);
+    }
+    .cipher-list { padding: 22px 14px; border-right: 1px solid var(--line); background: rgba(8, 14, 24, .45); }
+    .section-label { margin: 0 10px 12px; color: #7788a1; font: 10px var(--mono); letter-spacing: .13em; text-transform: uppercase; }
+    .cipher-option {
+      display: flex; align-items: center; width: 100%; gap: 11px; padding: 11px 10px;
+      border: 1px solid transparent; border-radius: 10px; background: transparent;
+      text-align: left; cursor: pointer; transition: .18s ease;
+    }
+    .cipher-option:hover { background: rgba(123, 167, 255, .055); }
+    .cipher-option.active { border-color: rgba(115, 245, 194, .22); background: rgba(115, 245, 194, .075); }
+    .cipher-icon {
+      display: grid; place-items: center; width: 34px; height: 34px; flex: 0 0 34px;
+      border: 1px solid #293953; border-radius: 9px; color: var(--blue);
+      background: #131f31; font: 12px var(--mono);
+    }
+    .active .cipher-icon { border-color: rgba(115, 245, 194, .28); color: var(--mint); background: rgba(115, 245, 194, .08); }
+    .cipher-name { display: block; font-size: 13px; font-weight: 650; }
+    .cipher-type { display: block; color: #8494ab; font-size: 11px; }
+    .lab-main { min-width: 0; padding: 27px; }
+    .lab-heading { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; }
+    .lab-heading h2 { margin: 0; font-size: 21px; letter-spacing: -.035em; }
+    .lab-heading p { max-width: 530px; margin: 5px 0 0; color: var(--muted); font-size: 13px; }
+    .badge { flex: 0 0 auto; padding: 5px 9px; border: 1px solid rgba(255, 145, 174, .23); border-radius: 7px; color: var(--rose); background: rgba(255, 145, 174, .06); font: 10px var(--mono); letter-spacing: .04em; }
+    .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 23px 0 17px; }
+    .field label { display: block; margin-bottom: 7px; color: #aab8cb; font-size: 11px; font-weight: 650; letter-spacing: .035em; }
+    .field input, .field select, .field textarea {
+      width: 100%; border: 1px solid #2a3950; border-radius: 9px; outline: none;
+      color: var(--text); background: #0b1321; transition: border-color .2s, box-shadow .2s;
+    }
+    .field input, .field select { height: 41px; padding: 0 12px; }
+    .field textarea { min-height: 112px; resize: vertical; padding: 12px; line-height: 1.65; }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: rgba(115, 245, 194, .65); box-shadow: 0 0 0 3px rgba(115, 245, 194, .08); }
+    .field input::placeholder, .field textarea::placeholder { color: #62728a; }
+    .field select { cursor: pointer; }
+    .field select option { background: #101827; }
+    .input-head { display: flex; justify-content: space-between; align-items: center; }
+    .input-head .hint { margin-bottom: 7px; color: #73839b; font-size: 10px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 14px; }
+    .btn {
+      display: inline-flex; justify-content: center; align-items: center; gap: 8px; min-height: 39px;
+      padding: 0 14px; border: 1px solid #2c3b53; border-radius: 8px;
+      background: #141f30; color: #dce7f7; font-size: 12px; font-weight: 650; cursor: pointer; transition: .18s ease;
+    }
+    .btn:hover { border-color: #506786; transform: translateY(-1px); }
+    .btn.primary { border-color: var(--mint); color: #08251d; background: var(--mint); }
+    .btn.primary:hover { background: #9affd9; }
+    .btn .arrow { font-size: 15px; }
+    .result { margin-top: 21px; padding: 15px; border: 1px solid #2a3950; border-radius: 11px; background: #0b1321; }
+    .result-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 9px; }
+    .result-title { color: #aab8cb; font: 10px var(--mono); letter-spacing: .12em; }
+    .result-state { color: var(--mint); font: 10px var(--mono); }
+    #output { min-height: 58px; overflow-wrap: anywhere; color: #d6e5fa; font: 13px/1.7 var(--mono); white-space: pre-wrap; }
+    .notice { margin: 12px 0 0; color: #8d9db3; font-size: 11px; }
+    .error { color: #ff9aab !important; }
+    .learn { padding: 90px 0 30px; }
+    .learn-head { display: flex; justify-content: space-between; align-items: end; gap: 20px; margin-bottom: 24px; }
+    .kicker { margin: 0 0 9px; color: var(--mint); font: 10px var(--mono); letter-spacing: .15em; text-transform: uppercase; }
+    .learn h2 { margin: 0; font-size: clamp(28px, 4vw, 40px); letter-spacing: -.05em; }
+    .learn-head > p { max-width: 390px; margin: 0; color: var(--muted); font-size: 13px; }
+    .learn-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; }
+    .info-card {
+      min-height: 175px; padding: 22px; border: 1px solid rgba(123, 167, 255, .16); border-radius: 15px;
+      background: linear-gradient(145deg, rgba(22, 34, 54, .88), rgba(13, 20, 33, .92));
+      box-shadow: inset 0 1px rgba(255,255,255,.025); transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+    }
+    .info-card:hover { transform: translateY(-3px); border-color: rgba(115, 245, 194, .35); box-shadow: 0 14px 35px rgba(0,0,0,.15); }
+    .info-card .card-icon { color: var(--mint); font: 17px var(--mono); }
+    .info-card h3 { margin: 15px 0 7px; font-size: 15px; letter-spacing: -.02em; }
+    .info-card p { margin: 0; color: var(--muted); font-size: 12px; }
+    .info-card .tag { display: inline-block; margin-top: 15px; color: #a8b8ce; font: 10px var(--mono); }
+    .safety {
+      display: flex; gap: 13px; align-items: flex-start; margin: 20px 0 75px; padding: 16px 18px;
+      border: 1px solid rgba(255, 196, 115, .24); border-radius: 11px; background: rgba(255, 196, 115, .045);
+    }
+    .safety-mark { color: #ffc473; font-size: 17px; }
+    .safety strong { display: block; margin-bottom: 3px; color: #f3d09f; font-size: 12px; }
+    .safety p { margin: 0; color: #a99a82; font-size: 11px; }
+    footer { border-top: 1px solid rgba(135, 157, 192, .14); padding: 20px 0 27px; color: #75859b; font-size: 11px; }
+    footer .wrap { display: flex; justify-content: space-between; gap: 12px; }
+    .playfair-layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(290px, .85fr); gap: 18px; align-items: stretch; }
+    .playfair-layout.single { grid-template-columns: minmax(0, 1fr); }
+    .matrix-card[hidden] { display: none; }
+    .cipher-picker { margin-bottom: 15px; padding: 14px; border: 1px solid rgba(130,163,210,.16); border-radius: 15px; background: rgba(15,27,44,.78); }
+    .cipher-picker-label { margin: 0 0 10px 4px; color: #8799b1; font: 10px var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+    .cipher-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .cipher-tab {
+      display: inline-flex; min-height: 36px; align-items: center; justify-content: center; gap: 7px;
+      padding: 0 12px; border: 1px solid rgba(123,167,255,.16); border-radius: 9px;
+      color: #aab9cf; background: rgba(8,16,28,.55); font-size: 11px; font-weight: 650;
+      cursor: pointer; transition: .18s ease;
+    }
+    .cipher-tab:hover { border-color: rgba(115,245,194,.35); color: #e7f2ff; }
+    .cipher-tab[aria-pressed="true"] { border-color: rgba(115,245,194,.45); color: var(--mint); background: rgba(115,245,194,.09); }
+    .cipher-tab:focus-visible, .cipher-btn:focus-visible, .brute-demo:focus-visible, .viva-item summary:focus-visible {
+      outline: 2px solid var(--mint); outline-offset: 3px;
+    }
+    .glass-card {
+      min-width: 0; border: 1px solid rgba(130,163,210,.17); border-radius: 18px;
+      background: linear-gradient(145deg, rgba(20,33,53,.86), rgba(11,20,34,.9));
+      box-shadow: inset 0 1px rgba(255,255,255,.035), 0 20px 50px rgba(0,0,0,.14);
+      backdrop-filter: blur(16px);
+    }
+    .workbench { padding: clamp(20px, 3vw, 30px); }
+    .workbench h2, .matrix-card h2 { margin: 0; font-size: 21px; letter-spacing: -.035em; }
+    .card-intro { margin: 5px 0 21px; color: var(--muted); font-size: 13px; }
+    .form-field { margin-top: 16px; }
+    .form-field label { display: block; margin-bottom: 7px; color: #c3cee0; font-size: 12px; font-weight: 650; }
+    .form-field input, .form-field textarea {
+      display: block; width: 100%; min-width: 0; border: 1px solid #2a3c55; border-radius: 10px;
+      outline: none; padding: 12px 14px; color: var(--text); background: rgba(5,13,24,.75);
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .form-field select {
+      display: block; width: 100%; height: 46px; border: 1px solid #2a3c55; border-radius: 10px;
+      outline: none; padding: 0 14px; color: var(--text); background: rgba(5,13,24,.75);
+    }
+    .form-field input { height: 46px; }
+    .form-field textarea { min-height: 135px; resize: vertical; line-height: 1.65; }
+    .form-field input:focus, .form-field select:focus, .form-field textarea:focus { border-color: var(--mint); box-shadow: 0 0 0 3px rgba(115,245,194,.09); }
+    .form-field input::placeholder, .form-field textarea::placeholder { color: #65768e; }
+    .helper { margin: 6px 0 0; color: #8192aa; font-size: 11px; }
+    .cipher-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 17px; }
+    .cipher-btn {
+      display: inline-flex; min-height: 43px; align-items: center; justify-content: center; gap: 8px;
+      padding: 0 18px; border: 1px solid transparent; border-radius: 10px; color: #061811;
+      font-size: 13px; font-weight: 750; cursor: pointer; transition: transform .18s, filter .18s;
+    }
+    .cipher-btn:hover { transform: translateY(-2px); filter: brightness(1.08); }
+    .encrypt-btn { background: linear-gradient(110deg, #72f3be, #80e9a1); }
+    .decrypt-btn { color: #07162b; background: linear-gradient(110deg, #83caff, #7d9fff); }
+    .output-box { margin-top: 19px; padding: 14px; border: 1px solid rgba(123,167,255,.18); border-radius: 12px; background: rgba(5,13,24,.65); }
+    .output-label { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 7px; color: #a7b6cb; font: 10px var(--mono); letter-spacing: .1em; }
+    #output { min-height: 28px; color: #e4efff; overflow-wrap: anywhere; font: 13px/1.7 var(--mono); white-space: pre-wrap; }
+    #output.error { color: #ff9aab; }
+    .matrix-card { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 25px; text-align: center; }
+    .matrix-caption { margin: 5px 0 18px; color: var(--muted); font-size: 12px; }
+    .matrix-grid {
+      display: grid; width: min(100%, 310px); aspect-ratio: 1; grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: clamp(5px, 1vw, 9px); padding: 10px; border: 1px solid rgba(115,245,194,.2);
+      border-radius: 15px; background: rgba(5,13,24,.68); box-shadow: 0 0 35px rgba(115,245,194,.05);
+    }
+    .matrix-cell {
+      display: grid; place-items: center; min-width: 0; border: 1px solid rgba(123,167,255,.12);
+      border-radius: 9px; color: #dceaff; background: linear-gradient(145deg, rgba(39,58,84,.8), rgba(20,34,54,.85));
+      font: 700 clamp(15px, 2.8vw, 22px) var(--mono); transition: .2s ease;
+    }
+    .matrix-cell:first-child { color: var(--mint); }
+    .matrix-foot { margin: 14px 0 0; color: #899bb2; font-size: 11px; }
+    .learn { padding-top: 78px; }
+    .learn-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .info-card { min-height: 185px; }
+    .attack-list { margin: 11px 0 0; padding-left: 18px; color: var(--muted); font-size: 12px; }
+    .attack-list li + li { margin-top: 5px; }
+    .brute-demo {
+      display: inline-flex; align-items: center; gap: 8px; margin-top: 13px; min-height: 36px;
+      padding: 0 12px; border: 1px solid rgba(255,145,174,.3); border-radius: 9px;
+      color: #ffc0ce; background: rgba(255,145,174,.07); font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .brute-demo:hover { border-color: var(--rose); background: rgba(255,145,174,.12); }
+    .brute-result { display: none; margin-top: 12px; padding: 12px; border: 1px solid rgba(255,145,174,.2); border-radius: 10px; background: rgba(5,13,24,.6); color: #c2cede; font-size: 11px; }
+    .brute-result.visible { display: block; }
+    .brute-result strong { display: block; margin-bottom: 4px; color: #ffadc0; font: 12px var(--mono); overflow-wrap: anywhere; }
+    .viva { padding: 68px 0 78px; }
+    .viva-head { margin-bottom: 20px; }
+    .viva-head h2 { margin: 0; font-size: clamp(28px, 4vw, 40px); letter-spacing: -.05em; }
+    .viva-list { display: grid; gap: 10px; }
+    .viva-item { overflow: hidden; border: 1px solid rgba(123,167,255,.16); border-radius: 12px; background: rgba(17,29,47,.78); }
+    .viva-item summary { position: relative; padding: 15px 44px 15px 17px; color: #e6effc; font-size: 13px; font-weight: 650; cursor: pointer; list-style: none; }
+    .viva-item summary::-webkit-details-marker { display: none; }
+    .viva-item summary::after { content: "+"; position: absolute; right: 17px; top: 11px; color: var(--mint); font-size: 20px; }
+    .viva-item[open] summary::after { content: "−"; }
+    .viva-item p { margin: 0; padding: 0 17px 16px; color: var(--muted); font-size: 12px; }
+    @media (max-width: 780px) {
+      .playfair-layout { grid-template-columns: 1fr; }
+      .matrix-card { padding: 22px; }
+      .matrix-grid { width: min(100%, 340px); }
+      .cipher-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; border-right: 0; border-bottom: 1px solid var(--line); padding: 13px; }
+      .cipher-list .section-label { grid-column: 1 / -1; margin: 3px 8px 7px; }
+      .cipher-option { padding: 8px; }
+      .cipher-icon { width: 30px; height: 30px; flex-basis: 30px; }
+      .learn-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 520px) {
+      .wrap { width: min(100% - 26px, 1120px); }
+      .topbar { height: 61px; }
+      .nav { gap: 11px; font-size: 10px; }
+      .brand small { display: none; }
+      .hero { padding: 68px 15px 38px; margin-top: 14px; border-radius: 18px; }
+      .hero::before { left: 14px; top: 14px; font-size: 9px; }
+      .hero::after { right: 16px; bottom: 14px; }
+      .hero p { font-size: 15px; }
+      .author-credit { align-items: center; text-align: center; }
+      .learn { padding-top: 62px; }
+      .learn-grid { grid-template-columns: 1fr; }
+      .info-card { min-height: auto; }
+      .cipher-actions { display: grid; grid-template-columns: 1fr 1fr; }
+      .cipher-btn { padding-inline: 8px; }
+      .matrix-grid { width: min(100%, 300px); }
+      .viva { padding: 55px 0 60px; }
+      footer .wrap { display: block; }
+      footer .wrap span { display: block; margin-top: 4px; }
+    }
+  </style>
 </head>
 <body>
-<header><h1>🔐 Playfair Cipher</h1><p>Information Security Project | By Abdullah Rafiq | WW1 British Army Cipher</p><p>Encrypt • Decrypt • Visual 5x5 Matrix • Attack Demo</p></header>
-<div class="container">
-
-<div class="card"><h2>1. Try Live
+  <header class="wrap topbar">
+    <a class="brand" href="#" aria-label="Cipher Lab home">
+      <span class="brand-mark">C/</span>
+      <span>Cipher Lab <small>— learn by encrypting</small></span>
+    </a>
+    <nav class="nav" aria-label="Main navigation">
+      <a href="#lab">Workbench</a>
+      <a href="#learn">Learn</a>
+      <a href="#viva">Viva Q&amp;A</a>
+    </nav>
+  </header>
+  <main>
+    <section class="wrap hero">
+      <h1>Welcome to the<br><span>Cipher World</span></h1>
+      <p>Explore seven classic ciphers, try live encryption and decryption, and learn how each method works, where it falls short, and how cryptanalysts break it.</p>
+      <div class="author-credit"><strong>Developed by Abdullah</strong><span>— ROLL NO. 25021598-130</span></div>
+    </section>
+    <section class="wrap" id="lab" aria-label="Classic cipher live workbench">
+      <div class="cipher-picker">
+        <p class="cipher-picker-label">Choose a cipher</p>
+        <div class="cipher-tabs" role="group" aria-label="Cipher selection">
+          <button class="cipher-tab" type="button" data-cipher="caesar" aria-pressed="false">Caesar</button>
+          <button class="cipher-tab" type="button" data-cipher="playfair" aria-pressed="true">Playfair</button>
+          <button class="cipher-tab" type="button" data-cipher="hill" aria-pressed="false">Hill</button>
+          <button class="cipher-tab" type="button" data-cipher="vernam" aria-pressed="false">Vernam / OTP</button>
+          <button class="cipher-tab" type="button" data-cipher="columnar" aria-pressed="false">Columnar</button>
+          <button class="cipher-tab" type="button" data-cipher="railfence" aria-pressed="false">Rail fence</button>
+          <button class="cipher-tab" type="button" data-cipher="xor" aria-pressed="false">XOR</button>
+        </div>
+      </div>
+      <div class="playfair-layout" id="cipher-layout">
+        <div class="glass-card workbench">
+          <h2 id="workbench-title">Playfair workbench</h2>
+          <p class="card-intro" id="workbench-description">Set a keyword and message, then encrypt or decrypt digraphs.</p>
+          <div class="form-field" id="hill-size-field" hidden>
+            <label for="hill-size">Hill matrix size</label>
+            <select id="hill-size">
+              <option value="2">2 × 2 matrix</option>
+              <option value="3">3 × 3 matrix</option>
+            </select>
+            <p class="helper">Choose the block size. Enter matrix values row by row.</p>
+          </div>
+          <div class="form-field">
+            <label id="key-label" for="key">Keyword</label>
+            <input id="key" type="text" value="MONARCHY" placeholder="Try a keyword…" autocomplete="off" spellcheck="false">
+            <p class="helper" id="key-helper">Letters only. Repeated letters are removed; I and J share one square.</p>
+          </div>
+          <div class="form-field">
+            <label for="plaintext">Plaintext / ciphertext</label>
+            <textarea id="plaintext" placeholder="Type a message…" spellcheck="false">HELLO</textarea>
+            <p class="helper">Spaces and punctuation are removed for the classic Playfair process.</p>
+          </div>
+          <div class="cipher-actions">
+            <button class="cipher-btn encrypt-btn" id="encrypt" type="button">↗ Encrypt</button>
+            <button class="cipher-btn decrypt-btn" id="decrypt" type="button">↙ Decrypt</button>
+          </div>
+          <div class="output-box" aria-live="polite">
+            <div class="output-label"><span>RESULT</span><span id="result-state">READY</span></div>
+            <div id="output">Your transformed message will appear here.</div>
+            <p class="helper" id="output-note">Classic cipher demonstration only; do not use for sensitive information.</p>
+          </div>
+        </div>
+        <aside class="glass-card matrix-card" id="matrix" aria-labelledby="matrix-title">
+          <h2 id="matrix-title">Your 5 × 5 key square</h2>
+          <p class="matrix-caption" id="matrix-caption">Updates instantly as you type your keyword</p>
+          <div class="matrix-grid" id="matrix-grid" role="grid" aria-label="Playfair 5 by 5 key square"></div>
+          <p class="matrix-foot" id="matrix-foot">I and J use the same square. J is omitted.</p>
+        </aside>
+      </div>
+    </section>
+    <section class="wrap learn" id="learn">
+      <div class="learn-head">
+        <div><p class="kicker">Inside the cipher</p><h2 id="learn-title">Learn the rules.<br>Understand the limits.</h2></div>
+        <p id="learn-intro">Explore how each cipher transforms a message, the attacks it faces, and why classic methods are not modern security.</p>
+      </div>
+      <div class="learn-grid">
+        <article class="info-card">
+          <span class="card-icon">01 / MECHANICS</span><h3>How it Works</h3>
+          <p id="how-copy">A keyword fills a 5×5 grid with unique letters, followed by the remaining alphabet (I/J share one cell). Prepare plaintext as pairs: split repeated letters with X and pad a final odd letter. Same row shifts right, same column shifts down, and rectangle pairs swap columns.</p>
+        </article>
+        <article class="info-card">
+          <span class="card-icon">02 / LIMITS</span><h3>Limitations</h3>
+          <p id="limitations-copy">Playfair hides single-letter counts better than a simple substitution, but ciphertext still leaks language patterns. It is vulnerable to analysis, has tricky filler ambiguity, and provides no authentication. It must not protect real secrets.</p>
+        </article>
+        <article class="info-card">
+          <span class="card-icon">03 / ATTACKS</span><h3>Attacks</h3>
+          <ul class="attack-list">
+            <li><strong>Brute Force:</strong> <span id="attack-brute">test candidate key squares or likely keywords.</span></li>
+            <li><strong>Frequency Analysis:</strong> <span id="attack-frequency">score letter-pair (digraph) patterns against natural language.</span></li>
+            <li><strong>Known-Plaintext:</strong> <span id="attack-known">use matching message and ciphertext pairs to constrain the square.</span></li>
+          </ul>
+          <button class="brute-demo" id="brute-demo" type="button">▦ Estimate brute-force keyspace</button>
+          <div class="brute-result" id="brute-result" aria-live="polite"></div>
+        </article>
+        <article class="info-card">
+          <span class="card-icon">04 / DEFENSE</span><h3>Countermeasures</h3>
+          <p id="defense-copy">There is no practical way to make Playfair secure for modern use. For real confidentiality, choose a vetted authenticated-encryption protocol or library, protect keys appropriately, and avoid designing custom ciphers.</p>
+        </article>
+        <article class="info-card">
+          <span class="card-icon">05 / IN THE WORLD</span><h3>Real-Life Applications</h3>
+          <p id="real-copy">Playfair was used for military field messages in the 19th and early 20th centuries. Today it is used for cryptography education, historical study, puzzle hunts, and escape-room challenges—not secure communication.</p>
+        </article>
+      </div>
+    </section>
+    <section class="wrap viva" id="viva">
+      <div class="viva-head"><p class="kicker">Quick revision</p><h2>Cipher Viva Q&amp;A</h2></div>
+      <div class="viva-list">
+        <details class="viva-item"><summary>How does a Caesar cipher work?</summary><p>It shifts each alphabetic character by a fixed number of positions modulo 26. The small set of possible shifts makes it easy to brute-force.</p></details>
+        <details class="viva-item"><summary>Why does Playfair use a 5×5 square?</summary><p>The English alphabet has 26 letters. Combining I and J leaves 25 entries, which fit into a 5×5 grid; Playfair encrypts letter pairs.</p></details>
+        <details class="viva-item"><summary>What condition must a Hill cipher key matrix satisfy?</summary><p>For either the 2×2 or 3×3 option, its determinant must be coprime to 26 so the matrix has an inverse modulo 26.</p></details>
+        <details class="viva-item"><summary>When does a Vernam cipher become a one-time pad?</summary><p>Only when the key is truly random, at least as long as the message, kept secret, securely shared, and never reused.</p></details>
+        <details class="viva-item"><summary>What does a columnar transposition cipher change?</summary><p>It rearranges letter positions according to a keyword-derived column order; it does not change the letters themselves.</p></details>
+        <details class="viva-item"><summary>How does the rail fence cipher arrange text?</summary><p>It writes letters in a zig-zag over a chosen number of rails, then reads each rail in sequence.</p></details>
+        <details class="viva-item"><summary>Why is repeating-key XOR weak?</summary><p>Repeating a short key causes patterns in the keystream to repeat too. XOR is a useful building block, but XOR alone is not secure encryption.</p></details>
+      </div>
+    </section>
+  </main>
+  <footer><div class="wrap"><span>© Cipher Lab · Developed by Abdullah · Roll No. 25021598-130</span><span>Made for curious minds, not secret-keeping.</span></div></footer>
+  <script>
+    "use strict";
+    const $ = (selector) => document.querySelector(selector);
+    const mod = (n, m) => ((n % m) + m) % m;
+    const alphaOnly = (text) => text.toUpperCase().replace(/[^A-Z]/g, "");
+    const gcd = (a, b) => b === 0 ? Math.abs(a) : gcd(b, a % b);
+    const cipherInfo = {
+      caesar: {
+        title: "Caesar cipher", description: "Shift each letter by a fixed number of places around the alphabet.", badge: "EASILY BROKEN",
+        keyLabel: "Shift (0–25)", keyValue: "3", keyType: "number", keyHint: "Letters keep their case; punctuation stays in place.",
+        how: "Caesar adds a fixed shift to each letter's alphabet position. A shift of 3 turns A into D, B into E, and so on, wrapping at Z.",
+        limitations: "Only 25 non-trivial shifts exist. It preserves letter patterns and frequencies, provides no authentication, and is unsuitable for protecting real messages.",
+        attacks: { brute: "try every one of the 25 possible shifts.", frequency: "compare the shifted letters with common language-letter frequencies.", known: "one known plaintext/ciphertext letter pair reveals the shift." },
+        defense: "There is no safe key choice for Caesar: the keyspace is tiny. Use a modern, reviewed encryption library instead.",
+        real: "Useful for teaching modular arithmetic, puzzles, and historical cryptography—not for protecting real messages.",
+        tags: ["ONE LETTER → ONE LETTER", "BRUTE FORCE · FREQUENCY ANALYSIS", "HISTORICAL EXAMPLE, NOT PROTECTION", "EDUCATION · PUZZLES"]
+      },
+      playfair: {
+        title: "Playfair cipher", description: "Encrypt letter pairs using a keyword-built 5×5 alphabet square.", badge: "PATTERN LEAKS",
+        keyLabel: "Keyword", keyValue: "MONARCHY", keyType: "text", keyHint: "I and J share a square; output is letters only.",
+        how: "A keyword fills a 5×5 square (I/J share a cell). Each plaintext digraph is encrypted by rectangle or same-row/column rules; repeated pair letters get a filler.",
+        limitations: "Digraph patterns still leak language structure. Filler letters make decryption ambiguous, the key square can be attacked, and the cipher offers no authentication.",
+        attacks: { brute: "test candidate key squares or likely keywords; 25! is a theoretical upper bound for arbitrary square layouts.", frequency: "score digraph frequencies and likely language patterns.", known: "use matching message and ciphertext pairs to constrain the square." },
+        defense: "Playfair is a historical teaching cipher, not a practical defense. Modern systems use vetted algorithms and authenticated encryption.",
+        real: "Used historically for field messages; today it appears in cryptography lessons, escape rooms, and pencil-and-paper puzzles.",
+        tags: ["TWO LETTERS AT A TIME", "DIGRAPH FREQUENCY · KNOWN PLAINTEXT", "USE MODERN AUTHENTICATED ENCRYPTION", "HISTORY · PUZZLES · TEACHING"]
+      },
+      hill: {
+        title: "Hill cipher", description: "Transform letter blocks with a 2×2 or 3×3 matrix modulo 26.", badge: "LINEARLY BREAKABLE",
+        keyLabel: "Key matrix (row by row)", keyValue: "3,3,2,5", keyValue3: "6,24,1,13,16,10,20,17,15", keyType: "text", keyHint: "Enter four integers row by row. The determinant must be invertible modulo 26.",
+        how: "Map A–Z to 0–25, group letters into blocks matching the selected 2×2 or 3×3 key matrix, multiply modulo 26, and decrypt with the matrix inverse.",
+        limitations: "The transformation is linear, so enough known plaintext can reveal the key. Blocks need padding, and the method does not authenticate data.",
+        attacks: { brute: "enumerate invertible matrices; the keyspace depends on the selected matrix size.", frequency: "analyze ciphertext blocks and recurring language patterns.", known: "solve linear equations from enough independent plaintext/ciphertext blocks." },
+        defense: "A larger matrix does not make this secure: linearity leaks structure. Use standard modern cryptography, never a custom matrix cipher.",
+        real: "A classic application of modular arithmetic and linear algebra in cryptography courses; not used for modern secure messaging.",
+        tags: ["BLOCK SUBSTITUTION", "KNOWN-PLAINTEXT · LINEAR ALGEBRA", "DO NOT DESIGN YOUR OWN CRYPTO", "CLASSROOM · HISTORY"]
+      },
+      vernam: {
+        title: "Vernam / one-time pad", description: "Combine each letter with a matching key letter modulo 26.", badge: "ONLY IF USED PERFECTLY",
+        keyLabel: "Key (A–Z letters)", keyValue: "QXMCK", keyType: "text", keyHint: "Key must match the message's letter count exactly; no key reuse.",
+        how: "For each A–Z value, add the key value modulo 26; decrypt by subtracting. A true one-time pad uses uniformly random, equally long key material.",
+        limitations: "Perfect secrecy requires a truly random, secret key as long as the message, securely shared and never reused. This typed-key demo does not meet those conditions.",
+        attacks: { brute: "the key space is 26ⁿ for n letters, but key reuse or a weak key is a more realistic failure.", frequency: "a correct random one-time pad hides frequencies; reused or biased keys can leak patterns.", known: "known plaintext can reveal the corresponding key segment, which is dangerous if that key is reused." },
+        defense: "The theoretical one-time pad requires a truly random key as long as the message, delivered securely and never reused—hard to manage in practice.",
+        real: "One-time pads have niche use where keys can be securely pre-shared. Most applications use vetted protocols such as TLS or Signal instead.",
+        tags: ["ADDITIVE MOD 26 DEMO", "KEY REUSE · KEY LEAKAGE", "RANDOM · EQUAL-LENGTH · NEVER REUSE", "RARE HIGH-ASSURANCE USE"]
+      },
+      columnar: {
+        title: "Columnar transposition", description: "Write letters into rows, then read columns in keyword order.", badge: "FREQUENCY LEAKS",
+        keyLabel: "Keyword", keyValue: "CIPHER", keyType: "text", keyHint: "Letters only; output removes spaces and punctuation.",
+        how: "Write the message across a grid whose width is the keyword length, then read columns in the alphabetical order of the keyword's letters.",
+        limitations: "It only rearranges characters, leaving every letter frequency intact. Repeated keyword letters and message lengths can also reveal structure.",
+        attacks: { brute: "test possible column orders; a key of n distinct letters has up to n! orders.", frequency: "use preserved letter frequencies and language scoring to identify likely text.", known: "align a known phrase against possible column arrangements." },
+        defense: "Combining transposition with substitution historically complicated analysis, but custom combinations are not modern security.",
+        real: "Useful for demonstrating permutation and diffusion ideas, and common in recreational cryptograms and historical cipher puzzles.",
+        tags: ["POSITIONAL PERMUTATION", "ANAGRAMMING · KNOWN PLAINTEXT", "USE VETTED MODERN CIPHERS", "PUZZLES · CLASSROOM"]
+      },
+      railfence: {
+        title: "Rail fence cipher", description: "Write letters in a zig-zag across rails, then read each rail in sequence.", badge: "EASILY REORDERED",
+        keyLabel: "Number of rails", keyValue: "3", keyType: "number", keyHint: "Use 2 or more rails; output removes spaces and punctuation.",
+        how: "Letters are placed diagonally down and up across a set number of rails. The ciphertext is the rows read from top to bottom.",
+        limitations: "Only positions change; the letters and their frequencies remain visible. The small number of plausible rail counts makes it easy to reverse.",
+        attacks: { brute: "try likely rail counts up to the message length.", frequency: "use unchanged letter frequencies and score candidate reconstructions.", known: "use a known phrase to identify the zig-zag pattern and rail count." },
+        defense: "It only rearranges characters and has no robust key space. Use standard modern encryption for any real confidentiality.",
+        real: "A popular classroom and puzzle cipher for illustrating transposition, not a method used to protect modern communications.",
+        tags: ["ZIG-ZAG TRANSPOSITION", "RAIL-COUNT SEARCH · ANAGRAMMING", "NOT FOR REAL SECRETS", "PUZZLES · TEACHING"]
+      },
+      xor: {
+        title: "XOR cipher", description: "Combine UTF-8 bytes with repeating key bytes using exclusive OR.", badge: "REPEATED KEY IS WEAK",
+        keyLabel: "Text key", keyValue: "key", keyType: "text", keyHint: "Output is hexadecimal; a repeating text key is not secure.",
+        how: "Each plaintext byte is XORed with a key byte. Applying the same XOR again reverses it; this demo repeats a short text key for convenience.",
+        limitations: "XOR alone provides no authentication. Repeating a short key reveals patterns; this demo is reversible but is not secure encryption.",
+        attacks: { brute: "test likely short keys; repeating-key structure makes the raw key-space estimate misleading.", frequency: "look for repeated byte patterns caused by the repeating key.", known: "a known plaintext segment reveals the matching repeating-key bytes." },
+        defense: "Never use repeating-key XOR for security. Use an authenticated encryption library that handles nonces and keys safely.",
+        real: "XOR is a basic operation inside many modern cryptographic constructions, but XOR alone is not encryption with strong security.",
+        tags: ["BYTE-WISE XOR · HEX OUTPUT", "KEY-STREAM REUSE · KNOWN PLAINTEXT", "USE AUTHENTICATED ENCRYPTION", "LOW-LEVEL CRYPTO BUILDING BLOCK"]
+      }
+    };
+    function caesar(text, shift) {
+      return text.replace(/[a-z]/gi, ch => {
+        const base = ch === ch.toUpperCase() ? 65 : 97;
+        return String.fromCharCode(base + mod(ch.charCodeAt(0) - base + shift, 26));
+      });
+    }
+    function playfairSquare(keyword) {
+      const chars = (alphaOnly(keyword).replace(/J/g, "I") + "ABCDEFGHIKLMNOPQRSTUVWXYZ");
+      const square = [...new Set(chars)].slice(0, 25);
+      return { square, positions: new Map(square.map((ch, i) => [ch, [Math.floor(i / 5), i % 5]])) };
+    }
+    function playfair(text, keyword, decrypt) {
+      const { square, positions } = playfairSquare(keyword);
+      let letters = alphaOnly(text).replace(/J/g, "I");
+      const pairs = [];
+      if (!decrypt) {
+        for (let i = 0; i < letters.length;) {
+          const a = letters[i], b = letters[i + 1];
+          if (!b) { pairs.push([a, a === "X" ? "Q" : "X"]); i++; }
+          else if (a === b) { pairs.push([a, a === "X" ? "Q" : "X"]); i++; }
+          else { pairs.push([a, b]); i += 2; }
+        }
+      } else {
+        if (letters.length % 2) throw new Error("Playfair ciphertext must contain an even number of letters.");
+        for (let i = 0; i < letters.length; i += 2) pairs.push([letters[i], letters[i + 1]]);
+      }
+      return pairs.map(([a, b]) => {
+        const [r1, c1] = positions.get(a), [r2, c2] = positions.get(b);
+        if (r1 === r2) return square[r1 * 5 + mod(c1 + (decrypt ? -1 : 1), 5)] + square[r2 * 5 + mod(c2 + (decrypt ? -1 : 1), 5)];
+        if (c1 === c2) return square[mod(r1 + (decrypt ? -1 : 1), 5) * 5 + c1] + square[mod(r2 + (decrypt ? -1 : 1), 5) * 5 + c2];
+        return square[r1 * 5 + c2] + square[r2 * 5 + c1];
+      }).join("");
+    }
+    function determinant(matrix) {
+      if (matrix.length === 1) return matrix[0][0];
+      if (matrix.length === 2) return matrix[0][0] * matrix[1][1] - matrix[0][1] * matrix[1][0];
+      return matrix[0].reduce((sum, value, column) => {
+        const minor = matrix.slice(1).map(row => row.filter((_, index) => index !== column));
+        return sum + (column % 2 ? -1 : 1) * value * determinant(minor);
+      }, 0);
+    }
+    function inverseMatrix(matrix) {
+      const size = matrix.length;
+      const det = mod(determinant(matrix), 26);
+      if (gcd(det, 26) !== 1) throw new Error("This matrix is not invertible modulo 26. Choose values whose determinant is coprime to 26.");
+      const inverseDet = Array.from({ length: 26 }, (_, value) => value).find(value => mod(det * value, 26) === 1);
+      const cofactors = matrix.map((row, rowIndex) => row.map((_, columnIndex) => {
+        const minor = matrix.filter((_, i) => i !== rowIndex).map(currentRow => currentRow.filter((__, j) => j !== columnIndex));
+        return mod(((rowIndex + columnIndex) % 2 ? -1 : 1) * determinant(minor) * inverseDet, 26);
+      }));
+      return cofactors[0].map((_, column) => cofactors.map(row => row[column]));
+    }
+    function hill(text, key, decrypt, size) {
+      const values = key.split(/[,\s]+/).filter(Boolean).map(Number);
+      if (values.length !== size * size || values.some(value => !Number.isInteger(value))) {
+        throw new Error(`Enter ${size * size} whole numbers for the ${size}×${size} matrix, in row-by-row order.`);
+      }
+      const matrix = Array.from({ length: size }, (_, row) => values.slice(row * size, (row + 1) * size).map(value => mod(value, 26)));
+      const inverse = inverseMatrix(matrix);
+      const operationMatrix = decrypt ? inverse : matrix;
+      let letters = alphaOnly(text);
+      if (!decrypt) while (letters.length % size) letters += "X";
+      if (decrypt && letters.length % size) {
+        throw new Error(`Hill ciphertext must contain a multiple of ${size} letters for this matrix size.`);
+      }
+      let output = "";
+      for (let offset = 0; offset < letters.length; offset += size) {
+        const block = Array.from({ length: size }, (_, index) => letters.charCodeAt(offset + index) - 65);
+        for (let row = 0; row < size; row++) {
+          const value = operationMatrix[row].reduce((sum, coefficient, column) => sum + coefficient * block[column], 0);
+          output += String.fromCharCode(65 + mod(value, 26));
+        }
+      }
+      return output;
+    }
+    function vernam(text, key, decrypt) {
+      const letters = alphaOnly(text), pad = alphaOnly(key);
+      if (pad.length !== letters.length) throw new Error(`The key needs exactly ${letters.length} A–Z letters to match this message.`);
+      return [...letters].map((ch, i) => String.fromCharCode(65 + mod(ch.charCodeAt(0) - 65 + (decrypt ? -1 : 1) * (pad.charCodeAt(i) - 65), 26))).join("");
+    }
+    function columnOrder(key) {
+      return [...key].map((ch, i) => ({ ch, i })).sort((x, y) => x.ch.localeCompare(y.ch) || x.i - y.i).map(x => x.i);
+    }
+    function columnar(text, key, decrypt) {
+      const letters = alphaOnly(text), keyword = alphaOnly(key);
+      if (!keyword) throw new Error("Enter a keyword containing at least one A–Z letter.");
+      if (!letters) return "";
+      const width = keyword.length, order = columnOrder(keyword), rows = Math.ceil(letters.length / width);
+      if (!decrypt) {
+        return order.map(col => {
+          let s = "";
+          for (let row = 0; row < rows; row++) {
+            const index = row * width + col;
+            if (index < letters.length) s += letters[index];
+          }
+          return s;
+        }).join("");
+      }
+      const columns = Array(width);
+      let offset = 0;
+      for (const col of order) {
+        const len = Math.floor(letters.length / width) + (col < letters.length % width ? 1 : 0);
+        columns[col] = letters.slice(offset, offset + len);
+        offset += len;
+      }
+      let out = "";
+      for (let row = 0; row < rows; row++) for (let col = 0; col < width; col++) out += columns[col][row] || "";
+      return out;
+    }
+    function railPattern(length, rails) {
+      const pattern = [];
+      let rail = 0, direction = 1;
+      for (let i = 0; i < length; i++) {
+        pattern.push(rail);
+        if (rail === 0) direction = 1;
+        else if (rail === rails - 1) direction = -1;
+        rail += direction;
+      }
+      return pattern;
+    }
+    function railfence(text, railCount, decrypt) {
+      const letters = alphaOnly(text), rails = Number(railCount);
+      if (!Number.isInteger(rails) || rails < 2) throw new Error("Choose a whole number of rails (2 or more).");
+      if (!letters) return "";
+      const pattern = railPattern(letters.length, rails);
+      if (!decrypt) {
+        return Array.from({ length: rails }, (_, row) => [...letters].filter((_, i) => pattern[i] === row).join("")).join("");
+      }
+      const counts = Array(rails).fill(0);
+      pattern.forEach(row => counts[row]++);
+      const railChars = [];
+      let offset = 0;
+      counts.forEach(count => { railChars.push([...letters.slice(offset, offset + count)]); offset += count; });
+      const indices = Array(rails).fill(0);
+      return pattern.map(row => railChars[row][indices[row]++]).join("");
+    }
+    function xorBytes(text, key, decrypt) {
+      const encoder = new TextEncoder();
+      const keyBytes = encoder.encode(key);
+      if (!keyBytes.length) throw new Error("Enter a non-empty text key.");
+      if (decrypt) {
+        const hex = text.replace(/\s+/g, "");
+        if (hex.length % 2 || !/^[0-9a-f]*$/i.test(hex)) throw new Error("XOR decryption expects an even-length hexadecimal input.");
+        const bytes = Uint8Array.from(hex.match(/.{2}/g) || [], pair => parseInt(pair, 16));
+        return new TextDecoder("utf-8", { fatal: true }).decode(Uint8Array.from(bytes, (byte, i) => byte ^ keyBytes[i % keyBytes.length]));
+      }
+      const bytes = encoder.encode(text);
+      return Array.from(bytes, (byte, i) => (byte ^ keyBytes[i % keyBytes.length]).toString(16).padStart(2, "0")).join("").toUpperCase();
+    }
+    function transform(cipher, text, key, decrypt) {
+      switch (cipher) {
+        case "caesar": {
+          if (!String(key).trim()) throw new Error("Enter a whole-number shift.");
+          const shift = Number(key);
+          if (!Number.isInteger(shift)) throw new Error("Enter a whole-number shift.");
+          return caesar(text, (decrypt ? -1 : 1) * mod(shift, 26));
+        }
+        case "playfair":
+          if (!alphaOnly(key)) throw new Error("Enter a keyword containing at least one A–Z letter.");
+          return playfair(text, key, decrypt);
+        case "hill": return hill(text, key, decrypt, Number($("#hill-size").value));
+        case "vernam": return vernam(text, key, decrypt);
+        case "columnar": return columnar(text, key, decrypt);
+        case "railfence": return railfence(text, key, decrypt);
+        case "xor": return xorBytes(text, key, decrypt);
+        default: throw new Error("Choose a cipher.");
+      }
+    }
+    let activeCipher = "playfair";
+    function renderMatrix() {
+      const { square } = playfairSquare($("#key").value);
+      const grid = $("#matrix-grid");
+      grid.replaceChildren();
+      square.forEach((letter, index) => {
+        const cell = document.createElement("span");
+        cell.className = "matrix-cell";
+        cell.setAttribute("role", "gridcell");
+        cell.setAttribute("aria-label", `Row ${Math.floor(index / 5) + 1}, column ${index % 5 + 1}: ${letter}`);
+        cell.textContent = letter;
+        grid.append(cell);
+      });
+    }
+    function updateCipher(name) {
+      activeCipher = name;
+      const info = cipherInfo[name];
+      $("#workbench-title").textContent = `${info.title} workbench`;
+      $("#workbench-description").textContent = info.description;
+      $("#key").type = info.keyType;
+      $("#key").value = info.keyValue;
+      $("#key").placeholder = info.keyValue;
+      $("#key").step = info.keyType === "number" ? "1" : "any";
+      if (name === "caesar") $("#key").min = "0";
+      else if (name === "railfence") $("#key").min = "2";
+      else $("#key").removeAttribute("min");
+      $("#hill-size-field").hidden = name !== "hill";
+      $("#key-label").textContent = info.keyLabel;
+      $("#plaintext").placeholder = name === "xor" ? "Type a message (decrypt expects hex)…" : "Type a message…";
+      $("#matrix").hidden = name !== "playfair";
+      $("#cipher-layout").classList.toggle("single", name !== "playfair");
+      $("#matrix-caption").textContent = name === "playfair" ? "Updates instantly as you type your keyword" : "";
+      $("#matrix-foot").textContent = name === "playfair" ? "I and J use the same square. J is omitted." : "";
+      $("#learn-title").textContent = `${info.title}: rules & limits`;
+      $("#learn-intro").textContent = `Explore how ${info.title} transforms a message, the attacks it faces, and why classic methods are not modern security.`;
+      $("#how-copy").textContent = info.how;
+      $("#limitations-copy").textContent = info.limitations;
+      $("#attack-brute").textContent = info.attacks.brute;
+      $("#attack-frequency").textContent = info.attacks.frequency;
+      $("#attack-known").textContent = info.attacks.known;
+      $("#defense-copy").textContent = info.defense;
+      $("#real-copy").textContent = info.real;
+      $("#brute-result").classList.remove("visible");
+      $("#output").textContent = "Your transformed message will appear here.";
+      $("#output").classList.remove("error");
+      $("#result-state").textContent = "READY";
+      document.querySelectorAll(".cipher-tab").forEach(button => {
+        button.setAttribute("aria-pressed", String(button.dataset.cipher === name));
+      });
+      if (name === "hill") updateHillKey();
+      renderMatrix();
+      updateKeyHint();
+    }
+    function updateHillKey() {
+      const size = Number($("#hill-size").value);
+      const info = cipherInfo.hill;
+      $("#key").value = size === 2 ? info.keyValue : info.keyValue3;
+      $("#key").placeholder = size === 2 ? info.keyValue : info.keyValue3;
+      $("#key-label").textContent = `Key matrix (${size}×${size}, row by row)`;
+      $("#attack-brute").textContent = size === 2
+        ? "there are 157,248 invertible 2×2 matrices modulo 26."
+        : "the 3×3 keyspace is much larger; known-plaintext attacks still exploit linearity.";
+      updateKeyHint();
+    }
+    function updateKeyHint() {
+      const info = cipherInfo[activeCipher];
+      const suffix = activeCipher === "vernam"
+        ? ` Current message length: ${alphaOnly($("#plaintext").value).length} A–Z letters.`
+        : "";
+      const base = activeCipher === "hill"
+        ? `Enter ${Number($("#hill-size").value) ** 2} integers, row by row. The determinant must be coprime to 26. Example: ${$("#key").placeholder}.`
+        : info.keyHint;
+      $("#key-helper").textContent = base + suffix;
+    }
+    function runCipher(decrypt) {
+      try {
+        const result = transform(activeCipher, $("#plaintext").value, $("#key").value, decrypt);
+        $("#output").textContent = result || "(empty output)";
+        $("#output").classList.remove("error");
+        $("#result-state").textContent = decrypt ? "DECRYPTED" : "ENCRYPTED";
+        const notes = {
+          playfair: "Playfair adds filler letters during encryption; decryption cannot reliably restore spaces or distinguish every filler.",
+          hill: !decrypt && alphaOnly($("#plaintext").value).length % Number($("#hill-size").value) ? `X padding was appended to complete the final ${$("#hill-size").value}-letter block.` : "Hill output removes punctuation and spaces.",
+          vernam: "Educational modulo-26 demo only; typed keys are not random one-time pads.",
+          xor: decrypt ? "XOR decrypted the hexadecimal bytes using a repeating text key." : "Output is hexadecimal bytes. Repeating-key XOR is not secure.",
+          caesar: "Educational classic-cipher demo only.",
+          columnar: "Spaces and punctuation are removed; the original formatting is not restored.",
+          railfence: "Spaces and punctuation are removed; the original formatting is not restored."
+        };
+        $("#output-note").textContent = notes[activeCipher];
+      } catch (error) {
+        $("#output").textContent = error.message || "Unable to transform this input.";
+        $("#output").classList.add("error");
+        $("#result-state").textContent = "CHECK INPUT";
+        $("#output-note").textContent = "Check the selected cipher's key format and message requirements.";
+      }
+    }
+    document.querySelectorAll(".cipher-tab").forEach(button => {
+      button.addEventListener("click", () => updateCipher(button.dataset.cipher));
+    });
+    $("#hill-size").addEventListener("change", updateHillKey);
+    $("#key").addEventListener("input", () => {
+      if (activeCipher === "playfair") renderMatrix();
+    });
+    $("#plaintext").addEventListener("input", updateKeyHint);
+    $("#encrypt").addEventListener("click", () => runCipher(false));
+    $("#decrypt").addEventListener("click", () => runCipher(true));
+    $("#brute-demo").addEventListener("click", () => {
+      const factorial = (n) => Array.from({ length: n }, (_, i) => BigInt(i + 1)).reduce((total, value) => total * value, 1n);
+      const generalLinearCount = (dimension, prime) => {
+        let count = 1n;
+        for (let i = 0; i < dimension; i++) count *= BigInt(prime) ** BigInt(dimension) - BigInt(prime) ** BigInt(i);
+        return count;
+      };
+      const letters = alphaOnly($("#plaintext").value).length;
+      const keyLength = activeCipher === "xor" ? new TextEncoder().encode($("#key").value).length : alphaOnly($("#key").value).length;
+      let estimate;
+      if (activeCipher === "playfair") {
+        const possibilities = factorial(25);
+        estimate = `25! = ${possibilities.toLocaleString("en-US")} square arrangements`;
+      } else if (activeCipher === "caesar") {
+        estimate = "25 possible shifts — trivial to search";
+      } else if (activeCipher === "hill") {
+        const size = Number($("#hill-size").value);
+        const validKeys = generalLinearCount(size, 2) * generalLinearCount(size, 13);
+        estimate = `${validKeys.toLocaleString("en-US")} invertible ${size}×${size} matrices modulo 26`;
+      } else if (activeCipher === "vernam") {
+        estimate = `26^${letters} possible letter keys (${(26n ** BigInt(letters)).toLocaleString("en-US")})`;
+      } else if (activeCipher === "columnar") {
+        estimate = `${keyLength}! = ${factorial(keyLength).toLocaleString("en-US")} column orders at most`;
+      } else if (activeCipher === "railfence") {
+        estimate = `${Math.max(0, letters - 1)} likely rail counts for a ${letters}-letter message`;
+      } else {
+        estimate = `256^${keyLength} byte keys for this ${keyLength}-byte key (repeating XOR is still insecure)`;
+      }
+      const result = $("#brute-result");
+      result.replaceChildren();
+      const number = document.createElement("strong");
+      number.textContent = estimate;
+      const detail = document.createElement("p");
+      detail.textContent = activeCipher === "playfair"
+        ? "At 1 billion checks per second, that is about 492 million years of uninterrupted searching. This is a theoretical count for arbitrary square arrangements; practical attacks narrow candidates with language patterns and likely keywords. This demo shows the scale only—it does not run a search."
+        : "This is an illustrative keyspace estimate, not a search. Real attacks often exploit weak keys, language patterns, or cipher-specific structure before trying every possibility.";
+      result.append(number, detail);
+      result.classList.add("visible");
+    });
+    updateCipher(activeCipher);
+  </script>
+</body>
+</html>
